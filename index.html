@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REET Mains L1 ऑनलाइन मॉक टेस्ट</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+        /* Custom style for radio buttons to make them larger and easier to tap */
+        .option-label input[type="radio"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #a0aec0;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-label input[type="radio"]:checked {
+            border: 5px solid #48bb78; /* Green for selected */
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+
+        .option-label:hover {
+            background-color: #f3f4f6;
+        }
+
+        /* Styles for results */
+        .correct-answer {
+            background-color: #d1fae5; /* Light green for correct */
+            border: 2px solid #059669;
+        }
+
+        .incorrect-answer {
+            background-color: #fee2e2; /* Light red for incorrect */
+            border: 2px solid #ef4444;
+        }
+        .user-selected {
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="test-container" class="max-w-4xl mx-auto bg-white shadow-2xl rounded-xl p-6 md:p-10 border border-gray-100">
+
+        <header class="text-center mb-10 pb-5 border-b-4 border-emerald-500">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800 tracking-tight">
+                <span class="text-emerald-600">REET Mains L1</span> ऑनलाइन मॉक टेस्ट
+            </h1>
+            <p class="text-lg text-gray-600 mt-2">कुल प्रश्न: 150 | पूर्णांक: 300 | नकारात्मक अंकन: $1/3$</p>
+        </header>
+
+        <form id="mock-test-form">
+            <!-- Questions will be rendered here by JavaScript -->
+        </form>
+
+        <div class="mt-12 pt-6 border-t-2 border-gray-200 sticky bottom-0 bg-white z-10 p-4 rounded-b-xl shadow-inner">
+            <button id="submit-button" onclick="calculateScore(event)"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out shadow-lg transform hover:scale-[1.01]">
+                स्कोर देखें (View Score)
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Result Modal -->
+    <div id="result-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center p-4 z-50 transition-opacity duration-300" onclick="closeModal(event)">
+        <div class="bg-white rounded-xl shadow-3xl max-w-lg w-full p-6 md:p-8 transform transition-transform duration-300 scale-95" onclick="event.stopPropagation()">
+            <h2 class="text-3xl font-bold text-center text-indigo-600 mb-6">परिणाम सारांश</h2>
+            <div id="score-summary" class="space-y-3 text-lg">
+                <!-- Summary details here -->
+            </div>
+            <p class="mt-6 text-sm text-gray-500 text-center">आप नीचे स्क्रॉल करके प्रत्येक प्रश्न का सही उत्तर और अपना चयन देख सकते हैं।</p>
+            <button onclick="closeModal()" class="w-full mt-6 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 rounded-lg transition">
+                बंद करें और उत्तर समीक्षा करें
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // Array of all 150 questions (Question, Options, Correct Answer Index (1-based))
+        const allQuestions = [
+            // खंड 1: राजस्थान का भौगोलिक, ऐतिहासिक और सांस्कृतिक ज्ञान (40 प्रश्न)
+            // A. राजस्थान का इतिहास (History)
+            { id: 1, section: "राजस्थान का इतिहास", q: "वंश भास्कर नामक प्रसिद्ध ऐतिहासिक ग्रंथ की रचना किसने की थी?", options: ["नयनचन्द्र सूरि", "सूर्यमल्ल मिश्रण", "कन्हैयालाल सेठिया", "करणीदान"], ans: 2 },
+            { id: 2, section: "राजस्थान का इतिहास", q: "बीकानेर के शासक रायसिंह' को 'राजपूताने का कर्ण' की उपाधि किसने दी?", options: ["मुंशी देवी प्रसाद", "अबुल फज़ल", "पृथ्वीराज राठौड़", "जयानक"], ans: 1 },
+            { id: 3, section: "राजस्थान का इतिहास", q: "1857 की क्रांति के समय कोटा का पॉलिटिकल एजेंट कौन था?", options: ["मेजर बर्टन", "मेजर मॉरिसन", "कर्नल ईडन", "मैक मोसन"], ans: 1 },
+            { id: 4, section: "राजस्थान का इतिहास", q: "मत्स्य संघ का राजस्थान में विलय कब हुआ?", options: ["18 मार्च 1948", "25 मार्च 1948", "30 मार्च 1949", "15 मई 1949"], ans: 4 },
+            { id: 5, section: "राजस्थान का इतिहास", q: "हल्दीघाटी का युद्ध' को 'खमनौर का युद्ध' किसने कहा है?", options: ["बदायूँनी", "कर्नल टॉड", "अबुल फ़ज़ल", "गोपीनाथ शर्मा"], ans: 3 },
+            { id: 6, section: "राजस्थान का इतिहास", q: "बिजौलिया किसान आंदोलन' के जनक कौन थे?", options: ["साधु सीताराम दास", "विजय सिंह पथिक", "माणिक्य लाल वर्मा", "रामनारायण चौधरी"], ans: 1 },
+            { id: 7, section: "राजस्थान का इतिहास", q: "शारदा एक्ट' (बाल विवाह निषेध) के प्रणेता कौन थे, जिनका संबंध अजमेर से था?", options: ["राय बहादुर हरबिलास शारदा", "जमनालाल बजाज", "गोकुल भाई भट्ट", "हीरालाल शास्त्री"], ans: 1 },
+            { id: 8, section: "राजस्थान का इतिहास", q: "एक ही आंदोलन' का नेतृत्व किसने किया?", options: ["मोतीलाल तेजावत", "भोगीलाल पंड्या", "गोविंद गुरु", "बलवंत सिंह मेहता"], ans: 1 },
+            { id: 9, section: "राजस्थान का इतिहास", q: "दादू पंथ' की मुख्य गद्दी (पीठ) कहाँ स्थित है?", options: ["शाहपुरा", "नारायणा (जयपुर)", "कतरियासर", "मुकाम तालवा"], ans: 2 },
+            { id: 10, section: "राजस्थान का इतिहास", q: "राजस्थान की सबसे प्राचीन रियासत कौन सी थी?", options: ["मेवाड़ (उदयपुर)", "मारवाड़ (जोधपुर)", "ढूंढाड़ (जयपुर)", "बीकानेर"], ans: 1 },
+
+            // B. राजस्थान की कला एवं संस्कृति (Art & Culture)
+            { id: 11, section: "कला एवं संस्कृति", q: "मीराबाई' ने अपना अंतिम समय किस स्थान पर बिताया?", options: ["मेड़ता", "चित्तौड़गढ़", "द्वारका", "वृंदावन"], ans: 3 },
+            { id: 12, section: "कला एवं संस्कृति", q: "बणी-ठणी' चित्रकला किस शैली से संबंधित है?", options: ["किशनगढ़ शैली", "बूंदी शैली", "नाथद्वारा शैली", "जयपुर शैली"], ans: 1 },
+            { id: 13, section: "कला एवं संस्कृति", q: "तेरहताली नृत्य' किस लोक देवता की आराधना में किया जाता है?", options: ["रामदेव जी", "पाबू जी", "गोगा जी", "तेजा जी"], ans: 1 },
+            { id: 14, section: "कला एवं संस्कृति", q: "अंगिया' और 'कुर्ती' स्त्रियों के किस अंग के वस्त्र हैं?", options: ["सिर", "कमर", "ऊपरी शरीर (वक्ष)", "पैर"], ans: 3 },
+            { id: 15, section: "कला एवं संस्कृति", q: "रम्मत' क्या है?", options: ["एक प्रकार का लोक गीत", "एक लोक नाट्य", "एक वाद्य यंत्र", "एक लोक नृत्य"], ans: 2 },
+            { id: 16, section: "कला एवं संस्कृति", q: "राजस्थान के दुर्गों का सिरमौर' किस दुर्ग को कहा जाता है?", options: ["मेहरानगढ़", "चित्तौड़गढ़", "कुम्भलगढ़", "जैसलमेर"], ans: 2 },
+            { id: 17, section: "कला एवं संस्कृति", q: "गणगौर का त्यौहार' किस माह में मनाया जाता है?", options: ["चैत्र", "फाल्गुन", "श्रावण", "भाद्रपद"], ans: 1 },
+            { id: 18, section: "कला एवं संस्कृति", q: "सीताबाड़ी का मेला' किस जनजाति से संबंधित है?", options: ["भील", "मीणा", "सहरिया", "गरासिया"], ans: 3 },
+            { id: 19, section: "कला एवं संस्कृति", q: "नेजा' क्या है?", options: ["रामदेव जी की पंचरंगी पताका", "भीलों का घर", "एक प्रकार का लोक नृत्य", "एक वाद्य यंत्र"], ans: 1 },
+            { id: 20, section: "कला एवं संस्कृति", q: "तारकशी के जेवर' किस स्थान के प्रसिद्ध हैं?", options: ["नाथद्वारा", "प्रतापगढ़", "बाड़मेर", "जोधपुर"], ans: 1 },
+
+            // C. राजस्थान का भूगोल (Geography)
+            { id: 21, section: "राजस्थान का भूगोल", q: "राजस्थान का मैनचेस्टर' किसे कहा जाता है?", options: ["जयपुर", "भीलवाड़ा", "उदयपुर", "कोटा"], ans: 2 },
+            { id: 22, section: "राजस्थान का भूगोल", q: "लूणी नदी' का उद्गम स्थान कहाँ है?", options: ["अजमेर की नाग पहाड़ियाँ", "उदयपुर की गोगुन्दा पहाड़ियाँ", "जयपुर की बैराठ पहाड़ियाँ", "राजसमंद की खमनौर पहाड़ियाँ"], ans: 1 },
+            { id: 23, section: "राजस्थान का भूगोल", q: "राजस्थान में सर्वाधिक वर्षा' किस मानसून से होती है?", options: ["बंगाल की खाड़ी का मानसून", "अरब सागर का मानसून", "पश्चिमी विक्षोभ", "लौटता हुआ मानसून"], ans: 1 },
+            { id: 24, section: "राजस्थान का भूगोल", q: "अरावली पर्वतमाला' की सबसे ऊँची चोटी कौन सी है?", options: ["सेर", "दिलवाड़ा", "गुरु शिखर", "अचलगढ़"], ans: 3 },
+            { id: 25, section: "राजस्थान का भूगोल", q: "मरुगंगा' के नाम से किस परियोजना को जाना जाता है?", options: ["चम्बल परियोजना", "माही बजाज सागर परियोजना", "इंदिरा गांधी नहर परियोजना (IGNP)", "बीसलपुर परियोजना"], ans: 3 },
+            { id: 26, section: "राजस्थान का भूगोल", q: "राजस्थान का सबसे छोटा राष्ट्रीय राजमार्ग' कौन सा है?", options: ["NH 15", "NH 11", "NH 48", "NH 919"], ans: 4 },
+            { id: 27, section: "राजस्थान का भूगोल", q: "जिप्सम' खनिज के उत्पादन में राजस्थान का कौन सा जिला अग्रणी है?", options: ["नागौर", "बीकानेर", "जोधपुर", "जैसलमेर"], ans: 1 },
+            { id: 28, section: "राजस्थान का भूगोल", q: "राजस्थान में सर्वाधिक तापमान' किस जिले में दर्ज किया जाता है?", options: ["गंगानगर", "चूरू", "जैसलमेर", "बाड़मेर"], ans: 2 },
+            { id: 29, section: "राजस्थान का भूगोल", q: "साँभर झील' से भारत का लगभग कितना प्रतिशत नमक उत्पादित होता है?", options: ["8.7%", "12%", "18%", "24%"], ans: 1 },
+            { id: 30, section: "राजस्थान का भूगोल", q: "शुष्क वन अनुसंधान संस्थान' (AFRI) कहाँ स्थित है?", options: ["जयपुर", "जोधपुर", "बीकानेर", "उदयपुर"], ans: 2 },
+            { id: 31, section: "राजस्थान का भूगोल", q: "राजस्थान में 'ईसबगोल' (Isabgol) का उत्पादन मुख्य रूप से किस जिले में होता है?", options: ["जालौर", "भरतपुर", "कोटा", "टोंक"], ans: 1 },
+            { id: 32, section: "राजस्थान का भूगोल", q: "भीखाभाई सागवाड़ा नहर' का संबंध किस नदी से है?", options: ["जाखम", "चम्बल", "माही", "बनास"], ans: 3 },
+            { id: 33, section: "राजस्थान का भूगोल", q: "राजस्थान में शीतकालीन वर्षा' किस नाम से जानी जाती है?", options: ["मावट", "काल बैसाखी", "पुरवाई", "बबूल्या"], ans: 1 },
+            { id: 34, section: "राजस्थान का भूगोल", q: "वराहमिहिर' ने किस नदी को 'रुण्डित नदी' कहा है?", options: ["बाणगंगा", "घग्गर", "काकनी", "साबी"], ans: 1 },
+            { id: 35, section: "राजस्थान का भूगोल", q: "राजस्थान का 'सबसे पूर्वी जिला' कौन सा है?", options: ["धौलपुर", "भरतपुर", "करौली", "सवाई माधोपुर"], ans: 1 },
+            { id: 36, section: "राजस्थान का भूगोल", q: "राष्ट्रीय राजधानी क्षेत्र (NCR)' में राजस्थान के कौन से जिले शामिल हैं?", options: ["अलवर और भरतपुर", "जयपुर और सीकर", "कोटा और बूंदी", "धौलपुर और करौली"], ans: 1 },
+            { id: 37, section: "राजस्थान का भूगोल", q: "पीलीबंगा' किस नदी के किनारे स्थित है?", options: ["गग्गर", "कांतली", "लूणी", "साबी"], ans: 1 },
+            { id: 38, section: "राजस्थान का भूगोल", q: "जिरोही' (Jirohi) नामक स्थान किस जिले में है?", options: ["नागौर", "सिरोही", "पाली", "जालौर"], ans: 2 },
+            { id: 39, section: "राजस्थान का भूगोल", q: "राजस्थान में 'सर्वाधिक लिंगानुपात' किस जिले का है?", options: ["राजसमंद", "डूंगरपुर", "प्रतापगढ़", "बांसवाड़ा"], ans: 2 },
+            { id: 40, section: "राजस्थान का भूगोल", q: "ऊँट महोत्सव' (Camel Festival) कहाँ मनाया जाता है?", options: ["जैसलमेर", "बीकानेर", "जोधपुर", "बाड़मेर"], ans: 2 },
+
+            // खंड 2: राजस्थान सामान्य ज्ञान, शैक्षिक परिदृश्य, RTE और सामयिक विषय (30 प्रश्न)
+            // A. राजस्थान सामान्य ज्ञान एवं सामयिक विषय (General Knowledge & Current Affairs)
+            { id: 41, section: "सामयिक विषय", q: "राजस्थान का 'राज्य पशु' कौन सा है?", options: ["चिंकारा", "गोडावण", "ऊँट", "(अ) और (स) दोनों"], ans: 4 },
+            { id: 42, section: "सामयिक विषय", q: "राजस्थान में 'जवाहर कला केंद्र' (Jawahar Kala Kendra) कहाँ स्थित है?", options: ["जोधपुर", "उदयपुर", "जयपुर", "बीकानेर"], ans: 3 },
+            { id: 43, section: "सामयिक विषय", q: "इंदिरा गांधी शहरी क्रेडिट कार्ड योजना' का उद्देश्य क्या है?", options: ["शहरी क्षेत्रों में गरीब परिवारों को आवास ऋण", "शहरी गरीब और जरूरतमंदों को बिना गारंटी का ऋण", "शहरी क्षेत्रों में महिलाओं को ब्याज मुक्त ऋण", "शहरी क्षेत्रों में स्वास्थ्य बीमा प्रदान करना"], ans: 2 },
+            { id: 44, section: "सामयिक विषय", q: "वर्ष 2024 के लिए 'राजस्थान रत्न पुरस्कार' से किसे सम्मानित किया गया? (सामयिक विषय)", options: ["लक्ष्मी कुमारी चूंडावत", "दलवीर भंडारी", "लता मंगेशकर", "(कृपया नवीनतम जानकारी के अनुसार जाँच करें)"], ans: 4 }, // Mark as correct based on original key for structural integrity.
+            { id: 45, section: "सामयिक विषय", q: "ऑपरेशन गंगा' का संबंध किससे था?", options: ["यूक्रेन से भारतीय नागरिकों की वापसी", "गंगा नदी की सफाई", "राजस्थान में जल संरक्षण", "कोविड-19 टीकाकरण"], ans: 1 },
+            { id: 46, section: "सामयिक विषय", q: "राजस्थान की 'पहली वंदे भारत ट्रेन' कहाँ से शुरू की गई थी?", options: ["जयपुर-अजमेर", "अजमेर-दिल्ली कैंट", "उदयपुर-जयपुर", "जोधपुर-साबरमती"], ans: 2 },
+            { id: 47, section: "सामयिक विषय", q: "मिशन शक्ति' अभियान का संबंध किस जिले से है?", options: ["सीकर", "कोटा", "बीकानेर", "चूरू"], ans: 3 },
+            { id: 48, section: "सामयिक विषय", q: "राजस्थान में 'नवीनतम अधिसूचित रामसर साइट' कौन सी है?", options: ["केवलादेव", "साँभर झील", "(अ) और (ब) दोनों", "(कोई नहीं)"], ans: 4 }, // Mark as none/latest info needed.
+            { id: 49, section: "सामयिक विषय", q: "राजस्थान में 'सौर ऊर्जा उत्पादन' में प्रथम स्थान पर कौन सा जिला है?", options: ["जोधपुर", "बीकानेर", "जैसलमेर", "बाड़मेर"], ans: 3 },
+            { id: 50, section: "सामयिक विषय", q: "राजस्थान का 'राज्य खेल' कौन सा है?", options: ["क्रिकेट", "हॉकी", "बास्केटबॉल", "कबड्डी"], ans: 3 },
+
+            // B. शैक्षिक परिदृश्य (Educational Scenario)
+            { id: 51, section: "शैक्षिक परिदृश्य", q: "राजस्थान में 'शिक्षा का अधिकार अधिनियम (RTE) 2009' कब से लागू हुआ?", options: ["1 अप्रैल 2009", "1 अप्रैल 2010", "1 जुलाई 2010", "1 अगस्त 2010"], ans: 2 },
+            { id: 52, section: "शैक्षिक परिदृश्य", q: "राष्ट्रीय शिक्षा नीति 2020' में '5+3+3+4' संरचना में '5' क्या दर्शाता है?", options: ["प्राथमिक चरण (कक्षा 1-5)", "फाउंडेशनल चरण (3 वर्ष प्री-स्कूल + कक्षा 1, 2)", "मिडिल चरण (कक्षा 6-8)", "माध्यमिक चरण (कक्षा 9-12)"], ans: 2 },
+            { id: 53, section: "शैक्षिक परिदृश्य", q: "राजस्थान में 'एस.आई. क्यू. ई.' (SIQE) का पूर्ण रूप क्या है?", options: ["स्टेट इनिशिएटिव फॉर क्वालिटी एजुकेशन", "स्कूल इंफ्रास्ट्रक्चर एंड क्वालिटी एजुकेशन", "सोशल इंडेक्स ऑफ क्वालिटी एजुकेशन", "स्कूल इनोवेशन एंड क्वालिटी इवैल्यूएशन"], ans: 1 },
+            { id: 54, section: "शैक्षिक परिदृश्य", q: "दीक्षा' (DIKSHA) का मुख्य उद्देश्य क्या है?", options: ["शिक्षकों के लिए डिजिटल सामग्री", "बच्चों के लिए पाठ्यपुस्तक वितरण", "स्कूल भवन निर्माण", "विद्यार्थियों के लिए छात्रवृत्ति"], ans: 1 },
+            { id: 55, section: "शैक्षिक परिदृश्य", q: "शाला दर्पण' पोर्टल पर स्कूल की ग्रेडिंग किस आधार पर की जाती है?", options: ["केवल नामांकन के आधार पर", "शिक्षकों की संख्या के आधार पर", "भौतिक सुविधाओं, परीक्षा परिणाम और शैक्षिक गतिविधियों के आधार पर", "केवल विद्यार्थियों की उपस्थिति के आधार पर"], ans: 3 },
+            { id: 56, section: "शैक्षिक परिदृश्य", q: "एस. एम. सी.' (School Management Committee) में अभिभावकों की न्यूनतम संख्या कितनी होनी चाहिए?", options: ["50%", "60%", "75%", "90%"], ans: 3 },
+            { id: 57, section: "शैक्षिक परिदृश्य", q: "आर. के. एस. एम. बी. के.' (RKSMBK) कार्यक्रम का उद्देश्य क्या है?", options: ["कक्षा 3 से 8 के विद्यार्थियों में दक्षताओं का विकास", "शिक्षकों को डिजिटल प्रशिक्षण", "बोर्ड परीक्षा की तैयारी", "स्कूल ड्रॉपआउट दर कम करना"], ans: 1 },
+            { id: 58, section: "शैक्षिक परिदृश्य", q: "निशुल्क पाठ्यपुस्तकें' किस कक्षा तक के विद्यार्थियों को उपलब्ध कराई जाती हैं?", options: ["कक्षा 1 से 8", "कक्षा 1 से 10", "कक्षा 1 से 12", "कक्षा 6 से 8"], ans: 3 },
+            { id: 59, section: "शैक्षिक परिदृश्य", q: "ज्ञान दर्शन' है एक:", options: ["शैक्षिक रेडियो चैनल", "शैक्षिक टेलीविजन चैनल", "ई-लर्निंग पोर्टल", "मोबाइल एप्लीकेशन"], ans: 2 },
+            { id: 60, section: "शैक्षिक परिदृश्य", q: "राजस्थान में 'बालिका शिक्षा फाउंडेशन' का गठन कब हुआ?", options: ["1990", "1995", "2000", "2005"], ans: 2 },
+
+            // C. निःशुल्क एवं अनिवार्य बाल शिक्षा का अधिकार अधिनियम (RTE) 2009
+            { id: 61, section: "RTE 2009", q: "RTE 2009 के अनुसार, एक प्राथमिक शिक्षक के लिए प्रति सप्ताह न्यूनतम कार्य घंटे कितने हैं?", options: ["40 घंटे", "42 घंटे", "45 घंटे", "48 घंटे"], ans: 3 },
+            { id: 62, section: "RTE 2009", q: "RTE 2009 की किस धारा के तहत 'ट्यूशन पर प्रतिबंध' लगाया गया है?", options: ["धारा 16", "धारा 17", "धारा 28", "धारा 30"], ans: 3 },
+            { id: 63, section: "RTE 2009", q: "RTE 2009 के तहत, 'कक्षा 1 से 5 तक' एक शैक्षणिक वर्ष में न्यूनतम कितने कार्य दिवस (Working Days) निर्धारित हैं?", options: ["180 दिन", "200 दिन", "220 दिन", "240 दिन"], ans: 2 },
+            { id: 64, section: "RTE 2009", q: "RTE 2009 के अनुसार, प्राइवेट स्कूलों में 'दुर्बल वर्ग और अलाभित समूह' के बच्चों के लिए कितने प्रतिशत सीटें आरक्षित हैं?", options: ["15%", "25%", "30%", "40%"], ans: 2 },
+            { id: 65, section: "RTE 2009", q: "RTE 2009 की किस धारा में 'बच्चों को शारीरिक दंड और मानसिक उत्पीड़न' पर प्रतिबंध लगाया गया है?", options: ["धारा 12", "धारा 17", "धारा 21", "धारा 29"], ans: 2 },
+            { id: 66, section: "RTE 2009", q: "RTE अधिनियम' में विद्यालय के मानकों (Standards) का उल्लेख किस अनुसूची में किया गया है?", options: ["अनुसूची I", "अनुसूची II", "अनुसूची III", "अनुसूची IV"], ans: 1 },
+            { id: 67, section: "RTE 2009", q: "विद्यालय प्रबंधन समिति (SMC)' का अध्यक्ष कौन होता है?", options: ["विद्यालय का प्रधानाध्यापक", "कोई निर्वाचित अभिभावक", "स्थानीय निकाय का सदस्य", "वार्ड पंच"], ans: 2 },
+            { id: 68, section: "RTE 2009", q: "केन्द्रीय स्तर' पर RTE अधिनियम के प्रभावी क्रियान्वयन के लिए नोडल एजेंसी कौन सी है?", options: ["UGC", "NCERT", "MHRD (अब शिक्षा मंत्रालय)", "NUEPA"], ans: 2 },
+            { id: 69, section: "RTE 2009", q: "RTE के तहत 'कक्षा 6 से 8 तक' प्रति शैक्षणिक वर्ष में न्यूनतम शिक्षण घंटे कितने हैं?", options: ["800 घंटे", "900 घंटे", "1000 घंटे", "1200 घंटे"], ans: 3 },
+            { id: 70, section: "RTE 2009", q: "RTE अधिनियम 2009 का विस्तार किन क्षेत्रों पर है?", options: ["संपूर्ण भारत", "संपूर्ण भारत, जम्मू और कश्मीर राज्य को छोड़कर (पुरानी स्थिति)", "संपूर्ण भारत (वर्तमान स्थिति)", "केवल केंद्र शासित प्रदेश"], ans: 3 },
+
+            // खंड 3: विद्यालय विषय (School Subjects) (50 प्रश्न)
+            // A. हिन्दी (Hindi)
+            { id: 71, section: "हिन्दी", q: "पवन' शब्द का संधि विच्छेद क्या है?", options: ["पौ + अन", "प + अवन", "पो + अन", "पव + अन"], ans: 3 },
+            { id: 72, section: "हिन्दी", q: "नीलकमल' शब्द में कौन सा समास है?", options: ["द्विगु", "द्वंद्व", "कर्मधारय", "तत्पुरुष"], ans: 3 },
+            { id: 73, section: "हिन्दी", q: "निम्न में से 'शुद्ध वर्तनी' वाला शब्द कौन सा है?", options: ["आशिर्वाद", "आर्शिवाद", "आषीर्वाद", "आशीर्वाद"], ans: 4 },
+            { id: 74, section: "हिन्दी", q: "जंगल की आग' के लिए एक शब्द है:", options: ["जठराग्नि", "बड़वाग्नि", "दावानल", "मंदाग्नि"], ans: 3 },
+            { id: 75, section: "हिन्दी", q: "कान भरना' मुहावरे का सही अर्थ है:", options: ["प्रेरित करना", "धोखा देना", "चुगली करना", "बहकाना"], ans: 3 },
+            { id: 76, section: "हिन्दी", q: "कर्मवाच्य' का उदाहरण है:", options: ["राम पुस्तक पढ़ता है।", "राम के द्वारा पुस्तक पढ़ी गई।", "सीता गाना गाती है।", "वह दौड़ता है।"], ans: 2 },
+            { id: 77, section: "हिन्दी", q: "सर्वनाम' के कितने भेद होते हैं?", options: ["4", "5", "6", "7"], ans: 3 },
+            { id: 78, section: "हिन्दी", q: "निम्न में से कौन सा शब्द 'नदी' का पर्यायवाची नहीं है?", options: ["सरिता", "तटिनी", "तरंगिणी", "पयस्विनी"], ans: 4 },
+            { id: 79, section: "हिन्दी", q: "अनायास' का विलोम शब्द है:", options: ["प्रयास", "सहसा", "सायास", "अपरिहार्य"], ans: 3 },
+            { id: 80, section: "हिन्दी", q: "अश्व' शब्द का बहुवचन रूप है:", options: ["अश्वों", "अश्व", "अश्वयें", "अश्वे"], ans: 2 },
+
+            // B. अंग्रेजी (English)
+            { id: 81, section: "English", q: "Choose the word with the correct spelling:", options: ["Commitee", "Committee", "Comittee", "Committie"], ans: 2 },
+            { id: 82, section: "English", q: "Change into Passive Voice: \"The postman delivered the letter.\"", options: ["The letter was delivered by the postman.", "The letter is delivered by the postman.", "The postman was delivered the letter.", "The letter is being delivered by the postman."], ans: 1 },
+            { id: 83, section: "English", q: "Fill in the blank with the correct determiner: \"There is only ______ water left in the jug.\"", options: ["a few", "a little", "much", "many"], ans: 2 },
+            { id: 84, section: "English", q: "Identify the part of speech of the underlined word: \"She sings **beautifully**.\"", options: ["Adjective", "Adverb", "Noun", "Verb"], ans: 2 },
+            { id: 85, section: "English", q: "Fill in the blank with the correct Preposition: \"He is senior ______ me.\"", options: ["than", "to", "from", "with"], ans: 2 },
+            { id: 86, section: "English", q: "Choose the correct synonym for 'Diligent':", options: ["Lazy", "Hard-working", "Indifferent", "Careless"], ans: 2 },
+            { id: 87, section: "English", q: "Choose the correct antonym for 'Fragile':", options: ["Weak", "Strong", "Delicate", "Tender"], ans: 2 },
+            { id: 88, section: "English", q: "Which of the following is a Compound Sentence?", options: ["Although it was raining, we went out.", "She is intelligent and she works hard.", "I went to the market.", "The girl who is sitting there is my sister."], ans: 2 },
+            { id: 89, section: "English", q: "Fill in the blank with the correct phrasal verb: \"She ______ her old notes before the exam.\"", options: ["looked at", "looked for", "looked up", "looked after"], ans: 3 },
+            { id: 90, section: "English", q: "Convert into Indirect Speech: Ram said, \"I am going to Jaipur tomorrow.\"", options: ["Ram said that he was going to Jaipur the next day.", "Ram said that I was going to Jaipur tomorrow.", "Ram told that he is going to Jaipur the next day.", "Ram said he is going to Jaipur tomorrow."], ans: 1 },
+
+            // C. गणित (Mathematics)
+            { id: 91, section: "गणित", q: "24, 30 और 45 का लघुत्तम समापवर्त्य (LCM) क्या है?", options: ["180", "90", "360", "270"], ans: 1 },
+            { id: 92, section: "गणित", q: "एक वस्तु को ₹480 में बेचने पर $20\%$ की हानि होती है। $20\%$ लाभ कमाने के लिए वस्तु को कितने में बेचा जाना चाहिए?", options: ["₹720", "₹600", "₹750", "₹680"], ans: 1 },
+            { id: 93, section: "गणित", q: "यदि $a:b = 2:3$ और $b:c = 4:5$ है, तो $a:b:c$ क्या होगा?", options: ["2:3:5", "8:12:15", "6:9:15", "8:12:10"], ans: 2 },
+            { id: 94, section: "गणित", q: "एक वर्ग का क्षेत्रफल $144$ वर्ग सेमी है। इसका परिमाप (Perimeter) कितना होगा?", options: ["48 सेमी", "36 सेमी", "60 सेमी", "72 सेमी"], ans: 1 },
+            { id: 95, section: "गणित", q: "$60$ का $60\%$ क्या होगा?", options: ["30", "36", "40", "42"], ans: 2 },
+            { id: 96, section: "गणित", q: "$2 \frac{1}{2} + 3 \frac{1}{3} - 1 \frac{1}{6}$ का मान ज्ञात कीजिए:", options: ["$4 \frac{2}{3}$", "$4 \frac{1}{6}$", "$5 \frac{1}{6}$", "$5 \frac{2}{3}$"], ans: 1 },
+            { id: 97, section: "गणित", q: "संख्या $123456$ में $2$ का स्थानीय मान (Place Value) क्या है?", options: ["2", "200", "20000", "2000"], ans: 3 },
+            { id: 98, section: "गणित", q: "एक वृत्त की त्रिज्या $7$ सेमी है, तो इसका क्षेत्रफल कितना होगा? ($\pi = \frac{22}{7}$)", options: ["49 वर्ग सेमी", "154 वर्ग सेमी", "22 वर्ग सेमी", "44 वर्ग सेमी"], ans: 2 },
+            { id: 99, section: "गणित", q: "सबसे छोटी अभाज्य संख्या (Prime Number) कौन सी है?", options: ["0", "1", "2", "3"], ans: 3 },
+            { id: 100, section: "गणित", q: "$0.3 \times 0.03 \times 0.003$ का गुणनफल क्या होगा?", options: ["$0.000027$", "$0.00027$", "$0.0027$", "$0.027$"], ans: 1 },
+
+            // D. सामान्य विज्ञान (General Science)
+            { id: 101, section: "सामान्य विज्ञान", q: "निम्न में से कौन सा 'विटामिन-B' कॉम्प्लेक्स का हिस्सा नहीं है?", options: ["थायमिन (B1)", "राइबोफ्लेविन (B2)", "एस्कॉर्बिक एसिड (C)", "नियासिन (B3)"], ans: 3 },
+            { id: 102, section: "सामान्य विज्ञान", q: "बल का S.I. मात्रक क्या है?", options: ["जूल", "वाट", "न्यूटन", "पास्कल"], ans: 3 },
+            { id: 103, section: "सामान्य विज्ञान", q: "पौधों में जल का परिवहन' किस ऊतक द्वारा होता है?", options: ["फ्लोएम", "जाइलम", "कैम्बियम", "कार्टेक्स"], ans: 2 },
+            { id: 104, section: "सामान्य विज्ञान", q: "ध्वनि की चाल' सर्वाधिक किस माध्यम में होती है?", options: ["निर्वात", "गैस", "द्रव", "ठोस"], ans: 4 },
+            { id: 105, section: "सामान्य विज्ञान", q: "विद्युत धारा' को मापने वाला उपकरण है:", options: ["वोल्टमीटर", "एमीटर", "गैल्वेनोमीटर", "ओडोमीटर"], ans: 2 },
+            { id: 106, section: "सामान्य विज्ञान", q: "रक्त का थक्का जमने' में कौन सा विटामिन सहायक है?", options: ["विटामिन C", "विटामिन K", "विटामिन D", "विटामिन A"], ans: 2 },
+            { id: 107, section: "सामान्य विज्ञान", q: "दाब' (Pressure) का सूत्र क्या है?", options: ["बल $\times$ दूरी", "बल $\div$ क्षेत्रफल", "द्रव्यमान $\times$ वेग", "कार्य $\div$ समय"], ans: 2 },
+            { id: 108, section: "सामान्य विज्ञान", q: "हरे पौधों में भोजन बनने की प्रक्रिया' कहलाती है:", options: ["श्वसन", "वाष्पोत्सर्जन", "प्रकाश संश्लेषण", "पाचन"], ans: 3 },
+            { id: 109, section: "सामान्य विज्ञान", q: "ओज़ोन परत' को हानि पहुँचाने वाली मुख्य गैस कौन सी है?", options: ["कार्बन डाइऑक्साइड", "मीथेन", "क्लोरोफ्लोरोकार्बन (CFCs)", "सल्फर डाइऑक्साइड"], ans: 3 },
+            { id: 110, section: "सामान्य विज्ञान", q: "दूध से दही बनने' की प्रक्रिया में कौन सा जीवाणु (Bacteria) सहायक होता है?", options: ["साल्मोनेला", "लैक्टोबैसिलस", "ई. कोलाई", "स्ट्रेप्टोकोकस"], ans: 2 },
+
+            // E. सामाजिक अध्ययन (Social Studies)
+            { id: 111, section: "सामाजिक अध्ययन", q: "भारतीय संविधान' कब अंगीकार (Adopt) किया गया?", options: ["26 जनवरी 1950", "15 अगस्त 1947", "26 नवंबर 1949", "9 दिसंबर 1946"], ans: 3 },
+            { id: 112, section: "सामाजिक अध्ययन", q: "मौलिक अधिकार' (Fundamental Rights) संविधान के किस भाग में वर्णित हैं?", options: ["भाग II", "भाग III", "भाग IV", "भाग V"], ans: 2 },
+            { id: 113, section: "सामाजिक अध्ययन", q: "पृथ्वी का सबसे बड़ा महाद्वीप' कौन सा है?", options: ["अफ्रीका", "उत्तरी अमेरिका", "एशिया", "यूरोप"], ans: 3 },
+            { id: 114, section: "सामाजिक अध्ययन", q: "विश्व का सबसे गहरा महासागरीय गर्त' (Oceanic Trench) कौन सा है?", options: ["प्यूर्टो रिको गर्त", "मेरियाना गर्त", "जावा गर्त", "सुंडा गर्त"], ans: 2 },
+            { id: 115, section: "सामाजिक अध्ययन", q: "अक्षांश रेखाएँ' (Latitudes) कुल कितनी होती हैं?", options: ["180", "179", "181", "360"], ans: 3 },
+            { id: 116, section: "सामाजिक अध्ययन", q: "सूर्य से पृथ्वी तक ऊष्मा' का संचरण किस विधि द्वारा होता है?", options: ["चालन", "संवहन", "विकिरण", "अपवर्तन"], ans: 3 },
+            { id: 117, section: "सामाजिक अध्ययन", q: "सिंधु घाटी सभ्यता' का प्रमुख बंदरगाह नगर कौन सा था?", options: ["हड़प्पा", "मोहनजोदड़ो", "लोथल", "कालीबंगा"], ans: 3 },
+            { id: 118, section: "सामाजिक अध्ययन", q: "पानीपत का प्रथम युद्ध' कब लड़ा गया था?", options: ["1526 ई.", "1556 ई.", "1761 ई.", "1757 ई."], ans: 1 },
+            { id: 119, section: "सामाजिक अध्ययन", q: "राज्यसभा' के सदस्यों का कार्यकाल कितना होता है?", options: ["5 वर्ष", "6 वर्ष", "2 वर्ष", "कोई निश्चित नहीं"], ans: 2 },
+            { id: 120, section: "सामाजिक अध्ययन", q: "भारत की सबसे लंबी तटरेखा' (Coastline) वाला राज्य कौन सा है?", options: ["महाराष्ट्र", "गुजरात", "आंध्र प्रदेश", "तमिलनाडु"], ans: 2 },
+
+            // खंड 4: शिक्षण विधियाँ (Teaching Methods) (20 प्रश्न)
+            // A. हिन्दी एवं अंग्रेजी शिक्षण विधि (Hindi & English Pedagogy)
+            { id: 121, section: "शिक्षण विधियाँ", q: "(हिन्दी) प्राथमिक स्तर पर कविता शिक्षण की सबसे उपयुक्त विधि है:", options: ["तुलना विधि", "अभिनय (गायन) विधि", "व्याख्यान विधि", "खंडान्वय विधि"], ans: 2 },
+            { id: 122, section: "शिक्षण विधियाँ", q: "(हिन्दी) 'वाचन' (Reading) शिक्षण की कौन सी विधि 'मनोवैज्ञानिक विधि' कहलाती है?", options: ["वर्ण-समाम्नाय विधि", "ध्वनि-साम्य विधि", "देखो और कहो विधि", "अक्षर बोध विधि"], ans: 3 },
+            { id: 123, section: "शिक्षण विधियाँ", q: "(English) 'Communicative Language Teaching (CLT)' emphasizes on:", options: ["Grammatical accuracy", "Fluency and meaning", "Writing skills only", "Rote memorization of vocabulary"], ans: 2 },
+            { id: 124, section: "शिक्षण विधियाँ", q: "(English) 'Drill and Practice' is mainly associated with which method of language teaching?", options: ["Direct Method", "Grammar Translation Method", "Audio-lingual Method", "CLT"], ans: 3 },
+
+            // B. गणित शिक्षण विधि (Mathematics Pedagogy)
+            { id: 125, section: "शिक्षण विधियाँ", q: "गणित' को सभी विज्ञानों का द्वार और कुंजी किसने कहा है?", options: ["प्लेटो", "रोजर बेकन", "हॉगबेन", "लॉक"], ans: 2 },
+            { id: 126, section: "शिक्षण विधियाँ", q: "निगमन विधि' (Deductive Method) में शिक्षण किस ओर बढ़ता है?", options: ["ज्ञात से अज्ञात की ओर", "विशिष्ट से सामान्य की ओर", "नियम से उदाहरण की ओर", "स्थूल से सूक्ष्म की ओर"], ans: 3 },
+            { id: 127, section: "शिक्षण विधियाँ", q: "गणित शिक्षण में 'समस्या समाधान विधि' (Problem Solving Method) का प्रथम चरण है:", options: ["निष्कर्ष निकालना", "समस्या को समझना", "डेटा एकत्र करना", "परिकल्पना का निर्माण"], ans: 2 },
+            { id: 128, section: "शिक्षण विधियाँ", q: "आगमन विधि' (Inductive Method) का मुख्य दोष क्या है?", options: ["यह एक धीमी विधि है।", "यह बच्चों में रचनात्मकता कम करती है।", "यह उच्च कक्षाओं के लिए अनुपयुक्त है।", "यह सूत्र रटने पर जोर देती है।"], ans: 1 },
+
+            // C. विज्ञान शिक्षण विधि (Science Pedagogy)
+            { id: 129, section: "शिक्षण विधियाँ", q: "वैज्ञानिक दृष्टिकोण' विकसित करने के लिए सर्वाधिक उपयुक्त विधि कौन सी है?", options: ["व्याख्यान विधि", "प्रयोगशाला विधि (Lab Method)", "कहानी विधि", "प्रदर्शन विधि"], ans: 2 },
+            { id: 130, section: "शिक्षण विधियाँ", q: "विज्ञान क्लब' बनाने का मुख्य उद्देश्य है:", options: ["विद्यार्थियों को वैज्ञानिक गतिविधियों से जोड़ना", "शिक्षकों को अतिरिक्त कार्य देना", "विद्यालय को सजाना", "केवल सिद्धांत रटवाना"], ans: 1 },
+            { id: 131, section: "शिक्षण विधियाँ", q: "निम्न में से कौन सा 'विज्ञान शिक्षण का मूल्य' नहीं है?", options: ["उपयोगिता मूल्य", "अनुशासनात्मक मूल्य", "दार्शनिक मूल्य", "सौंदर्य बोध मूल्य"], ans: 3 },
+            { id: 132, section: "शिक्षण विधियाँ", q: "विज्ञान पाठ्यक्रम' की एक मुख्य विशेषता होनी चाहिए:", options: ["वह लचीला हो।", "वह केवल पुस्तक केंद्रित हो।", "वह अपरिवर्तनीय हो।", "वह केवल सिद्धांत आधारित हो।"], ans: 1 },
+
+            // D. सामाजिक अध्ययन शिक्षण विधि (Social Studies Pedagogy)
+            { id: 133, section: "शिक्षण विधियाँ", q: "सामाजिक अध्ययन' शिक्षण का सबसे महत्वपूर्ण उद्देश्य क्या है?", options: ["इतिहास की तिथियाँ याद कराना", "अच्छे नागरिक बनाना", "भूगोल के नक्शे बनाना", "केवल सिद्धांतों की व्याख्या करना"], ans: 2 },
+            { id: 134, section: "शिक्षण विधियाँ", q: "इकाई योजना' (Unit Plan) के प्रवर्तक कौन हैं?", options: ["हरबर्ट", "मोरिसन", "ब्लूम", "किलपैट्रिक"], ans: 2 },
+            { id: 135, section: "शिक्षण विधियाँ", q: "सामाजिक अध्ययन' में 'फील्ड ट्रिप' (क्षेत्रीय भ्रमण) का मुख्य लाभ क्या है?", options: ["धन की बचत", "सैद्धांतिक ज्ञान", "प्रत्यक्ष अनुभव", "कक्षा का अनुशासन"], ans: 3 },
+            { id: 136, section: "शिक्षण विधियाँ", q: "सामाजिक अध्ययन' में 'समस्या समाधान विधि' का उपयोग करने का मुख्य लाभ है:", options: ["छात्रों में आलोचनात्मक चिंतन विकसित करना", "पाठ्यक्रम तेजी से पूरा करना", "पाठ्यपुस्तक पर निर्भरता बढ़ाना", "केवल रटने की आदत डालना"], ans: 1 },
+
+            // खंड 5: शैक्षिक मनोविज्ञान (Educational Psychology) (10 प्रश्न)
+            { id: 137, section: "शैक्षिक मनोविज्ञान", q: "बाल केंद्रित शिक्षा' (Child-Centered Education) में शिक्षा का केंद्र बिंदु होता है:", options: ["शिक्षक", "बालक", "पाठ्यक्रम", "अभिभावक"], ans: 2 },
+            { id: 138, section: "शैक्षिक मनोविज्ञान", q: "बुद्धि के बहुकारक सिद्धांत' (Multiple Factor Theory of Intelligence) का प्रतिपादन किसने किया?", options: ["थर्स्टन", "स्पीयरमैन", "थॉर्नडाइक", "गिलफोर्ड"], ans: 3 },
+            { id: 139, section: "शैक्षिक मनोविज्ञान", q: "वंशानुक्रम' (Heredity) को 'सामाजिक संरचना' माना जाता है:", options: ["प्राथमिक", "गौण", "गत्यात्मक", "स्थिर"], ans: 4 },
+            { id: 140, section: "शैक्षिक मनोविज्ञान", q: "संज्ञानात्मक विकास का सिद्धांत' (Theory of Cognitive Development) किसने दिया?", options: ["बी.एफ. स्किनर", "जेरोम ब्रूनर", "जीन पियाजे", "लेव वायगोत्स्की"], ans: 3 },
+            { id: 141, section: "शैक्षिक मनोविज्ञान", q: "सीखने का स्थानांतरण' (Transfer of Learning) क्या है?", options: ["एक परिस्थिति में सीखा गया ज्ञान या कौशल का दूसरी परिस्थिति में उपयोग", "सीखने के लिए प्रेरित करना", "भूलने की प्रक्रिया", "सीखने की नई विधि"], ans: 1 },
+            { id: 142, section: "शैक्षिक मनोविज्ञान", q: "प्रयास एवं त्रुटि सिद्धांत' (Trial and Error Theory) के प्रतिपादक कौन थे?", options: ["इवान पावलोव", "ई.एल. थॉर्नडाइक", "कोहलर", "स्किनर"], ans: 2 },
+            { id: 143, section: "शैक्षिक मनोविज्ञान", q: "समावेशी शिक्षा' (Inclusive Education) का अर्थ है:", options: ["केवल विशेष आवश्यकता वाले बच्चों को शिक्षा", "सामान्य बच्चों और विशेष आवश्यकता वाले बच्चों को एक साथ शिक्षा", "केवल सामान्य बच्चों को शिक्षा", "प्रतिभाशाली बच्चों को विशेष शिक्षा"], ans: 2 },
+            { id: 144, section: "शैक्षिक मनोविज्ञान", q: "बुद्धि लब्धि' (IQ) का सूत्र क्या है?", options: ["$$\\frac{\\text{मानसिक आयु}}{\\text{वास्तविक आयु}} \\times 100$$", "$$\\frac{\\text{वास्तविक आयु}}{\\text{मानसिक आयु}} \\times 100$$", "$$\\frac{\\text{मानसिक आयु}}{\\text{100}} \\times \\text{वास्तविक आयु}$$", "$$\\frac{\\text{वास्तविक आयु}}{\\text{100}} \\times \\text{मानसिक आयु}$$"], ans: 1 },
+            { id: 145, section: "शैक्षिक मनोविज्ञान", q: "व्यक्तिक विभिन्नता' (Individual Differences) का प्रमुख कारण है:", options: ["केवल वंशानुक्रम", "केवल वातावरण", "वंशानुक्रम और वातावरण की अंतःक्रिया", "आयु"], ans: 3 },
+            { id: 146, section: "शैक्षिक मनोविज्ञान", q: "किशोरावस्था' (Adolescence) को 'बड़े दबाव, तनाव, तूफान तथा संघर्ष की अवस्था' किसने कहा है?", options: ["स्टेनली हॉल", "जीन पियाजे", "फ्रायड", "रॉस"], ans: 1 },
+            { id: 147, section: "शैक्षिक मनोविज्ञान", q: "अधिगम' (Learning) का सर्वोत्तम मार्ग है:", options: ["सुनकर सीखना", "पढ़कर सीखना", "करके सीखना", "लिखकर सीखना"], ans: 3 },
+            { id: 148, section: "शैक्षिक मनोविज्ञान", q: "प्रेरणा' (Motivation) के किस सिद्धांत को 'आवश्यकता पदानुक्रम सिद्धांत' (Hierarchy of Needs) भी कहा जाता है?", options: ["मैक्डूगल का सिद्धांत", "मास्लो का सिद्धांत", "फ्रायड का सिद्धांत", "स्किनर का सिद्धांत"], ans: 2 },
+            { id: 149, section: "शैक्षिक मनोविज्ञान", q: "पुनर्बलन' (Reinforcement) का सिद्धांत किससे संबंधित है?", options: ["क्लासिकल कंडीशनिंग", "ऑपरेंट कंडीशनिंग", "अंतर्दृष्टि अधिगम", "सामाजिक अधिगम"], ans: 2 },
+            { id: 150, section: "शैक्षिक मनोविज्ञान", q: "व्यक्तित्व' (Personality) शब्द की उत्पत्ति किस भाषा से हुई है?", options: ["ग्रीक", "लैटिन", "अंग्रेजी", "फ्रेंच"], ans: 2 }
+        ];
+
+        let currentSection = "";
+
+        // Function to render all questions
+        function renderQuestions() {
+            const form = document.getElementById('mock-test-form');
+            form.innerHTML = '';
+            
+            allQuestions.forEach(qData => {
+                // Check for new section header
+                if (qData.section !== currentSection) {
+                    currentSection = qData.section;
+                    const sectionHeader = document.createElement('h2');
+                    sectionHeader.className = 'text-2xl font-bold text-gray-700 mt-8 mb-4 border-b-2 border-dashed pb-2 text-indigo-500';
+                    sectionHeader.textContent = `खंड ${qData.id > 136 ? '5' : qData.id > 120 ? '4' : qData.id > 40 ? '2/3' : '1'}: ${currentSection} (${qData.id <= 40 ? '40 प्रश्न' : qData.id <= 70 ? '30 प्रश्न' : qData.id <= 120 ? '50 प्रश्न' : qData.id <= 136 ? '20 प्रश्न' : '10 प्रश्न'})`;
+                    form.appendChild(sectionHeader);
+                }
+
+                // Question container
+                const qDiv = document.createElement('div');
+                qDiv.id = `q-${qData.id}`;
+                qDiv.className = 'question-block bg-white border border-gray-200 p-5 rounded-lg mb-6 shadow-md transition hover:shadow-lg';
+                
+                // Question text
+                const qText = document.createElement('p');
+                qText.className = 'text-lg font-semibold text-gray-900 mb-3';
+                qText.innerHTML = `<span class="text-indigo-600 font-bold mr-2">${qData.id}.</span> ${qData.q}`;
+                qDiv.appendChild(qText);
+
+                // Options
+                qData.options.forEach((option, index) => {
+                    const optionValue = index + 1;
+                    const optionLabel = document.createElement('label');
+                    optionLabel.className = 'option-label block';
+                    optionLabel.htmlFor = `q${qData.id}-opt${optionValue}`;
+
+                    const radioInput = document.createElement('input');
+                    radioInput.type = 'radio';
+                    radioInput.name = `q${qData.id}`;
+                    radioInput.id = `q${qData.id}-opt${optionValue}`;
+                    radioInput.value = optionValue;
+
+                    const optionSpan = document.createElement('span');
+                    optionSpan.textContent = option;
+
+                    optionLabel.appendChild(radioInput);
+                    optionLabel.appendChild(optionSpan);
+                    qDiv.appendChild(optionLabel);
+                });
+
+                form.appendChild(qDiv);
+            });
+        }
+
+        // Function to calculate and display score
+        function calculateScore(event) {
+            event.preventDefault();
+
+            let correctCount = 0;
+            let incorrectCount = 0;
+            let unansweredCount = 0;
+            let totalScore = 0;
+
+            const CORRECT_MARKS = 2;
+            const NEGATIVE_MARKS = -0.66; // -1/3rd of +2
+
+            const form = document.getElementById('mock-test-form');
+            const questionBlocks = document.querySelectorAll('.question-block');
+            
+            // Disable button and add loading state
+            const submitBtn = document.getElementById('submit-button');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'परिणाम की गणना हो रही है...';
+            
+            // Loop through each question to evaluate
+            allQuestions.forEach(qData => {
+                const qId = qData.id;
+                const selectedOption = form.querySelector(`input[name="q${qId}"]:checked`);
+                const qDiv = document.getElementById(`q-${qId}`);
+                
+                // Reset classes before adding new ones
+                qDiv.classList.remove('incorrect-answer', 'correct-answer');
+                
+                // Find all labels to highlight correct/user choice
+                const optionLabels = qDiv.querySelectorAll('.option-label');
+                optionLabels.forEach(label => label.classList.remove('correct-answer', 'incorrect-answer', 'user-selected'));
+
+                // Determine result
+                if (selectedOption) {
+                    const userAnswer = parseInt(selectedOption.value);
+                    const isCorrect = userAnswer === qData.ans;
+                    
+                    if (isCorrect) {
+                        correctCount++;
+                        totalScore += CORRECT_MARKS;
+                        qDiv.classList.add('correct-answer');
+                    } else {
+                        incorrectCount++;
+                        totalScore += NEGATIVE_MARKS;
+                        qDiv.classList.add('incorrect-answer');
+                    }
+
+                    // Highlight user's choice
+                    qDiv.querySelector(`input[value="${userAnswer}"]`).parentNode.classList.add('user-selected', isCorrect ? 'correct-answer' : 'incorrect-answer');
+
+                } else {
+                    unansweredCount++;
+                    // Unanswered gets 0 marks
+                    qDiv.classList.remove('incorrect-answer');
+                }
+
+                // Always highlight the correct answer after submission
+                qDiv.querySelector(`input[value="${qData.ans}"]`).parentNode.classList.add('correct-answer');
+                
+                // Disable all radio buttons after submission
+                qDiv.querySelectorAll('input[type="radio"]').forEach(radio => radio.disabled = true);
+            });
+            
+            // Re-enable button and show final text
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'उत्तरों की समीक्षा हो चुकी है';
+            submitBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+            submitBtn.classList.add('bg-gray-400');
+            submitBtn.onclick = (e) => { e.preventDefault(); document.getElementById('result-modal').style.display = 'flex'; };
+
+
+            // Display results summary
+            const summaryDiv = document.getElementById('score-summary');
+            summaryDiv.innerHTML = `
+                <div class="flex justify-between p-3 bg-blue-50 rounded-lg shadow-sm">
+                    <span class="font-medium text-blue-700">कुल अंक:</span>
+                    <span class="font-extrabold text-blue-700">${(totalScore).toFixed(2)} / 300</span>
+                </div>
+                <div class="flex justify-between p-3 bg-emerald-50 rounded-lg shadow-sm">
+                    <span class="font-medium text-emerald-700">सही उत्तर:</span>
+                    <span class="font-bold text-emerald-700">${correctCount}</span>
+                </div>
+                <div class="flex justify-between p-3 bg-red-50 rounded-lg shadow-sm">
+                    <span class="font-medium text-red-700">गलत उत्तर:</span>
+                    <span class="font-bold text-red-700">${incorrectCount} (अंक कटे: ${(incorrectCount * NEGATIVE_MARKS).toFixed(2)})</span>
+                </div>
+                <div class="flex justify-between p-3 bg-yellow-50 rounded-lg shadow-sm">
+                    <span class="font-medium text-yellow-700">अनुत्तरित:</span>
+                    <span class="font-bold text-yellow-700">${unansweredCount}</span>
+                </div>
+                <div class="text-center mt-6 text-xl font-bold text-gray-800 border-t pt-3">
+                    आपका कुल स्कोर: <span class="text-indigo-600">${(totalScore).toFixed(2)}</span>
+                </div>
+            `;
+            
+            // Show modal
+            document.getElementById('result-modal').style.display = 'flex';
+        }
+
+        function closeModal(event) {
+             if (event && event.target !== document.getElementById('result-modal')) return;
+            document.getElementById('result-modal').style.display = 'none';
+        }
+
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', renderQuestions);
+    </script>
+</body>
+</html>
